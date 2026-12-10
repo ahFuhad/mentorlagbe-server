@@ -16,6 +16,7 @@ import dashboardRoutes from "./routes/dashboard.routes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const HOST = "0.0.0.0";
 app.disable("x-powered-by");
 app.use(
   cors({
@@ -28,7 +29,6 @@ app.get("/", (_req, res) =>
 );
 app.get("/health", (_req, res) => res.json({ success: true, message: "OK" }));
 
-// Stripe requires the unparsed raw request body for signature verification.
 app.post(
   "/api/payments/webhook",
   express.raw({ type: "application/json" }),
@@ -54,7 +54,6 @@ app.post(
   },
 );
 
-// Better Auth owns /api/auth/*; mount before express.json().
 app.all("/api/auth/*splat", toNodeHandler(auth));
 app.use(express.json({ limit: "1mb" }));
 app.use("/api/auth-tools", authRoutes);
@@ -92,8 +91,8 @@ app.use((error, _req, res, _next) => {
 const start = async () => {
   try {
     await connectDB();
-    app.listen(PORT, () =>
-      console.log(`MentorLagbe API listening on port ${PORT}`),
+    app.listen(PORT, HOST, () =>
+      console.log(`MentorLagbe API listening on ${HOST}:${PORT}`),
     );
   } catch (error) {
     console.error("Server startup failed:", error);
