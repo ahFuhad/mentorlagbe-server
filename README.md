@@ -6,8 +6,8 @@ MentorLagbe is a full-stack tuition and mentorship platform that connects studen
 
 ## Live API
 
-- **Backend API:** Add your deployed backend URL here.
-- **Frontend Website:** Add your deployed frontend URL here.
+- **Backend API:** To be added after deployment.
+- **Frontend Website:** To be added after deployment.
 
 ## Technologies Used
 
@@ -16,8 +16,8 @@ MentorLagbe is a full-stack tuition and mentorship platform that connects studen
 - MongoDB
 - Better Auth
 - Better Auth MongoDB Adapter
-- JWT Authentication
-- JOSE
+- JWT Authentication (jsonwebtoken)
+- Google OAuth
 - Stripe Checkout
 - ImgBB Image Hosting
 - dotenv
@@ -89,7 +89,7 @@ Better Auth maintains its authentication data separately from the four applicati
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_BACKEND_GITHUB_REPOSITORY_URL
+git clone https://github.com/ahFuhad/mentorlagbe-server.git
 ```
 
 ### 2. Navigate to the Project
@@ -114,18 +114,21 @@ CLIENT_URL=http://localhost:3000
 API_BASE_URL=http://127.0.0.1:5000
 
 MONGODB_URI=your_mongodb_connection_string
-DB_NAME=mentorlagbe
+APP_DB_NAME=mentorlagbe
+AUTH_DB_NAME=mentorlagbe_auth
 
 BETTER_AUTH_URL=http://localhost:5000
 BETTER_AUTH_SECRET=your_better_auth_secret
 
 JWT_SECRET=your_jwt_secret
+JWT_EXPIRES_IN=your_jwt_expiration
 
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
 
 STRIPE_SECRET_KEY=your_stripe_secret_key
 STRIPE_WEBHOOK_SECRET=your_stripe_webhook_secret
+STRIPE_CURRENCY=usd
 
 IMGBB_API_KEY=your_imgbb_api_key
 ```
@@ -159,6 +162,7 @@ npm run test:api
 | Command | Description |
 |---|---|
 | `npm run dev` | Start the development server |
+| `npm start` | Start the production server |
 | `npm run seed` | Insert demo tuition data |
 | `npm run promote-admin` | Promote an existing user to admin |
 | `npm run test:api` | Run API smoke tests |
