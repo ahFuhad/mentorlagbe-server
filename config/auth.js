@@ -18,6 +18,12 @@ export const auth = betterAuth({
 
   trustedOrigins: [process.env.CLIENT_URL || "http://localhost:3000"],
 
+  // Keep OAuth state in an encrypted cookie instead of
+  // relying on the temporary MongoDB verification record.
+  account: {
+    storeStateStrategy: "cookie",
+  },
+
   advanced: {
     cookies: {
       state: {
