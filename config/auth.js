@@ -13,6 +13,16 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:5000",
   trustedOrigins: [process.env.CLIENT_URL || "http://localhost:3000"],
+  advanced: {
+    cookies: {
+      state: {
+        attributes: {
+          sameSite: "none",
+          secure: true,
+        },
+      },
+    },
+  },
   emailAndPassword: { enabled: true, requireEmailVerification: false },
   socialProviders: {
     google: {
