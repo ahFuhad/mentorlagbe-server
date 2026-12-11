@@ -48,7 +48,7 @@ export const auth = betterAuth({
 
           if (ctx.path === "/callback/:id") {
             const oauthState = await getOAuthState();
-            const oauthRole = oauthState?.additionalData?.role;
+            const oauthRole = oauthState?.role;
 
             if (oauthRole !== "student" && oauthRole !== "tutor") {
               throw new Error("Please select a valid account role.");
