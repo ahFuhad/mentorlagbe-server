@@ -3,20 +3,21 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { authDb, mongoClient, collections } from "./database.js";
-import {
-  addOAuthServerContext,
-  createAuthMiddleware,
-  getOAuthState,
-} from "better-auth/api";
+import { getOAuthState } from "better-auth/api";
 
-if (!process.env.BETTER_AUTH_SECRET)
+if (!process.env.BETTER_AUTH_SECRET) {
   throw new Error("BETTER_AUTH_SECRET is missing.");
+}
 
 export const auth = betterAuth({
   database: mongodbAdapter(authDb, { client: mongoClient }),
+
   secret: process.env.BETTER_AUTH_SECRET,
+
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:5000",
+
   trustedOrigins: [process.env.CLIENT_URL || "http://localhost:3000"],
+
   advanced: {
     cookies: {
       state: {
@@ -27,13 +28,19 @@ export const auth = betterAuth({
       },
     },
   },
-  emailAndPassword: { enabled: true, requireEmailVerification: false },
+
+  emailAndPassword: {
+    enabled: true,
+    requireEmailVerification: false,
+  },
+
   socialProviders: {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
     },
   },
+
   user: {
     additionalFields: {
       role: {
@@ -44,22 +51,7 @@ export const auth = betterAuth({
       },
     },
   },
-    hooks: {
-    before: createAuthMiddleware(async (ctx) => {
-      if (
-        ctx.path === "/sign-in/social" &&
-        ctx.body?.provider === "google"
-      ) {
-        const requestedRole = ctx.body?.additionalData?.role;
 
-        if (requestedRole === "student" || requestedRole === "tutor") {
-          await addOAuthServerContext({ role: requestedRole });
-        } else if (requestedRole !== undefined) {
-          throw new Error("Invalid account role.");
-        }
-      }
-    }),
-  },
   databaseHooks: {
     user: {
       create: {
@@ -68,7 +60,7 @@ export const auth = betterAuth({
 
           if (ctx.path === "/callback/:id") {
             const oauthState = await getOAuthState();
-            const oauthRole = oauthState?.serverContext?.role;
+            const oauthRole = oauthState?.role;
 
             if (oauthRole !== "student" && oauthRole !== "tutor") {
               throw new Error("Please select a valid account role.");
@@ -83,12 +75,19 @@ export const auth = betterAuth({
             );
           }
 
-          return { data: { ...user, role: requestedRole || "student" } };
+          return {
+            data: {
+              ...user,
+              role: requestedRole || "student",
+            },
+          };
         },
+
         after: async (user) => {
           const safeRole = ["student", "tutor"].includes(user.role)
             ? user.role
             : "student";
+
           await collections.users.updateOne(
             { email: user.email },
             {
@@ -109,5 +108,6 @@ export const auth = betterAuth({
       },
     },
   },
+
   plugins: [jwt()],
 });
