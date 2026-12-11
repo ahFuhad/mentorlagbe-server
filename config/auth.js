@@ -3,7 +3,11 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { authDb, mongoClient, collections } from "./database.js";
-import { getOAuthState } from "better-auth/api";
+import {
+  addOAuthServerContext,
+  createAuthMiddleware,
+  getOAuthState,
+} from "better-auth/api";
 
 if (!process.env.BETTER_AUTH_SECRET)
   throw new Error("BETTER_AUTH_SECRET is missing.");
@@ -40,6 +44,22 @@ export const auth = betterAuth({
       },
     },
   },
+    hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (
+        ctx.path === "/sign-in/social" &&
+        ctx.body?.provider === "google"
+      ) {
+        const requestedRole = ctx.body?.additionalData?.role;
+
+        if (requestedRole === "student" || requestedRole === "tutor") {
+          await addOAuthServerContext({ role: requestedRole });
+        } else if (requestedRole !== undefined) {
+          throw new Error("Invalid account role.");
+        }
+      }
+    }),
+  },
   databaseHooks: {
     user: {
       create: {
@@ -48,7 +68,7 @@ export const auth = betterAuth({
 
           if (ctx.path === "/callback/:id") {
             const oauthState = await getOAuthState();
-            const oauthRole = oauthState?.role;
+            const oauthRole = oauthState?.serverContext?.role;
 
             if (oauthRole !== "student" && oauthRole !== "tutor") {
               throw new Error("Please select a valid account role.");
